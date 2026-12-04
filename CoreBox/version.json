@@ -1,6 +1,6 @@
 {
-  "versionName": "1.4",
-  "versionCode": 14,
-  "note": "按 Taste Skill + Impeccable 重做设计系统：纸墨底、珠宝蓝、AI 回答去气泡、输入框胶囊化、字号阶梯统一",
+  "versionName": "1.5",
+  "versionCode": 15,
+  "note": "会话列表改为行式列表、字号层级放大、状态改一行 LED、设置分组改等宽小标题、卡片去阴影",
   "downloadUrl": "https://github.com/1and1is3256/1plus1is3/tree/main/CoreBox"
 }
