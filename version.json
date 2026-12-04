@@ -1,6 +1,6 @@
 {
-  "versionName": "1.16",
-  "versionCode": 26,
-  "note": "全量修复 46 项已知问题，新增「液态玻璃质感」开关（设置 → 外观，关掉即纯色扁平）。重点：选图解码移到后台线程、暂停下载真正停住、发送失败不清空输入、返回键不再退出 App、来源可点击、对话可导出 txt。",
-  "downloadUrl": "https://github.com/1and1is3256/1plus1is3/releases/tag/v1.16"
+  "versionName": "1.17",
+  "versionCode": 27,
+  "note": "下载源改成国内托管：每个模型现在有「国内（魔搭 ModelScope）」线路，8 个文件全部核对过与 HuggingFace 同一份、字节完全一致，单流实测 15MB/s 以上；Gemma 3 也能直接下载（官方 401、hf-mirror 403 的死路已绕开）。顺带修掉点下载先干等 6~36 秒测速、以及线路慢却死等不换源的问题：现在按内置顺序直连国内源，连续 12 秒低于 250KB/s 自动换下一条并保留断点。",
+  "downloadUrl": "https://github.com/1and1is3256/1plus1is3/releases/tag/v1.17"
 }

@@ -1,0 +1,30 @@
+name: Publish v1.17
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-117.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_REPO: 1and1is3256/1plus1is3
+      TAG: v1.17
+    steps:
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || \
+          gh release create "$TAG" --title "CoreBox v1.17" --notes "下载源改成国内魔搭（ModelScope）：8 个模型文件全部核对过与 HuggingFace 同一份、字节完全一致，单流实测 15MB/s 以上，Gemma 也能直接下（官方 401 / 镜像 403 的死路已绕开）。同时：点下载不再先干等 6~36 秒测速，线路连续 12 秒低于 250KB/s 自动换下一条并保留断点。"
+      - name: Download and verify
+        run: |
+          curl -L --fail --retry 3 -o CoreBox-v1.17.apk "https://aka.doubaocdn.com/s/t7i7iIqUYM"
+          echo "e8d218215a5786b88e90fec94a97cb2cfb35653e014a6e97420b82608a1bed79  CoreBox-v1.17.apk" | sha256sum -c
+          ls -l CoreBox-v1.17.apk
+      - name: Upload asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$TAG" CoreBox-v1.17.apk --clobber
