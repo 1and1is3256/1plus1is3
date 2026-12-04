@@ -1,6 +1,6 @@
 {
-  "versionName": "1.3",
-  "versionCode": 13,
-  "note": "回答结束不再需要手动点停止；去掉黑方块光标；移除画图模式；新增读取当前位置；更新检查改走国内镜像",
+  "versionName": "1.4",
+  "versionCode": 14,
+  "note": "按 Taste Skill + Impeccable 重做设计系统：纸墨底、珠宝蓝、AI 回答去气泡、输入框胶囊化、字号阶梯统一",
   "downloadUrl": "https://github.com/1and1is3256/1plus1is3/tree/main/CoreBox"
 }
