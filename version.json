@@ -1,6 +1,6 @@
 {
-  "versionName": "1.7",
-  "versionCode": 17,
-  "note": "修回答被提前截断、结束时偶尔还挂着「停止」、来源卡片混进网址的问题；关于页改成读安装包真实版本号；每次启动后台静默检查更新，有更新才弹提示，没更新不打扰。",
-  "downloadUrl": "https://github.com/1and1is3256/1plus1is3/releases"
+  "versionName": "1.16",
+  "versionCode": 26,
+  "note": "全量修复 46 项已知问题，新增「液态玻璃质感」开关（设置 → 外观，关掉即纯色扁平）。重点：选图解码移到后台线程、暂停下载真正停住、发送失败不清空输入、返回键不再退出 App、来源可点击、对话可导出 txt。",
+  "downloadUrl": "https://github.com/1and1is3256/1plus1is3/releases/tag/v1.16"
 }
