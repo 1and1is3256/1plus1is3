@@ -1,0 +1,9 @@
+# 停用：早期临时发布 workflow，保留占位避免历史 run 引用失效
+name: retired-18b
+on:
+  workflow_dispatch:
+jobs:
+  noop:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo retired
