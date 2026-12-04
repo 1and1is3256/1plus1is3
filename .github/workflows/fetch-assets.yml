@@ -13,27 +13,37 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Download all assets
         run: |
-          set -e
+          set -u
+          UA="Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36"
+          dl() {
+            echo "==> $2"
+            curl -L --retry 3 --retry-delay 2 --max-time 900 -A "$UA" -o "$2" "$1" || echo "curl exit $? for $2"
+            if [ -s "$2" ]; then ls -lh "$2"; else echo "EMPTY $2"; rm -f "$2"; fi
+          }
           mkdir -p "Releases/v1.0" "Releases/v1.1" "Releases/v1.2" "Releases/v1.3" "Releases/v1.4" "Releases/v1.5" "Releases/v1.6"
-          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.0/灵犀-v1.0.apk" "https://aka.doubaocdn.com/s/gbZ6fEC7go"
-          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.0/灵犀-源码.zip" "https://aka.doubaocdn.com/s/J3xrxAlNrC"
-          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.1/灵犀-v1.1.apk" "https://aka.doubaocdn.com/s/JM4qeZRaJv"
-          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.1/灵犀-源码.zip" "https://aka.doubaocdn.com/s/J3xrxAlNrC"
-          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.2/CoreBox-v1.2.apk" "https://aka.doubaocdn.com/s/P7bCiMoUps"
-          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.3/CoreBox-v1.3.apk" "https://aka.doubaocdn.com/s/h90joVm9QP"
-          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.4/CoreBox-v1.4.apk" "https://aka.doubaocdn.com/s/hTFLYqopvM"
-          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.5/CoreBox-v1.5.apk" "https://aka.doubaocdn.com/s/2Y2BiFHopw"
-          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.6/CoreBox-源码.zip" "https://aka.doubaocdn.com/s/A9sC7TVaQo"
-          ls -lh Releases/*/
+          dl "https://aka.doubaocdn.com/s/gbZ6fEC7go" "Releases/v1.0/灵犀-v1.0.apk"
+          dl "https://aka.doubaocdn.com/s/J3xrxAlNrC" "Releases/v1.0/灵犀-源码.zip"
+          dl "https://aka.doubaocdn.com/s/JM4qeZRaJv" "Releases/v1.1/灵犀-v1.1.apk"
+          dl "https://aka.doubaocdn.com/s/J3xrxAlNrC" "Releases/v1.1/灵犀-源码.zip"
+          dl "https://aka.doubaocdn.com/s/P7bCiMoUps" "Releases/v1.2/CoreBox-v1.2.apk"
+          dl "https://aka.doubaocdn.com/s/h90joVm9QP" "Releases/v1.3/CoreBox-v1.3.apk"
+          dl "https://aka.doubaocdn.com/s/hTFLYqopvM" "Releases/v1.4/CoreBox-v1.4.apk"
+          dl "https://aka.doubaocdn.com/s/2Y2BiFHopw" "Releases/v1.5/CoreBox-v1.5.apk"
+          dl "https://aka.doubaocdn.com/s/A9sC7TVaQo" "Releases/v1.6/CoreBox-源码.zip"
+          echo "--- result ---"
+          find Releases -type f -size +1M -exec ls -lh {} \;
+          du -sh Releases
       - name: Commit
         run: |
           set -e
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add "Releases"
-          git commit -m "Add all release assets" || echo "nothing to commit"
+          git commit -m "Add release assets" || echo "nothing to commit"
+          git pull --rebase || true
           git push
