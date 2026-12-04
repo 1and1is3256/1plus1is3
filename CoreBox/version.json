@@ -1,6 +1,0 @@
-{
-  "versionName": "1.6",
-  "versionCode": 16,
-  "note": "修掉「回答出完还一直转」的根因：看门狗被空回调续命；顶部模式改下划线标签、去掉重复联网标记；抑制模型照抄历史复读",
-  "downloadUrl": "https://github.com/1and1is3256/1plus1is3/tree/main/CoreBox"
-}
