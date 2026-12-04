@@ -1,6 +1,6 @@
 {
-  "versionName": "1.18",
-  "versionCode": 28,
-  "note": "修完上一轮审查列出的 50 条问题：联网时问题不再被截断、搜索阶段停止键不再消失、液态玻璃开关真正生效、重新生成不再重复插提问、下载完成不打断回答、续传按剩余字节算空间、残缺模型可识别可删除、导入有进度可取消、三条线路并行测速、锁屏也能继续下载、长回答自动贴底、聊天图片按原比例显示并按 EXIF 纠正方向、新增深色模式。",
-  "downloadUrl": "https://github.com/1and1is3256/1plus1is3/releases/tag/v1.18"
+  "versionName": "1.19",
+  "versionCode": 29,
+  "note": "DeepSeek-R1 思考过程改为小字可折叠块，默认收起、点开即看，正文只留答案；定位改成可开可关，位置栏点「关闭」或再按定位键就立刻清掉，提示词不再带位置。",
+  "downloadUrl": "https://github.com/1and1is3256/1plus1is3/releases/tag/v1.19"
 }

@@ -1,0 +1,30 @@
+name: Publish v1.19
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-119.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_REPO: 1and1is3256/1plus1is3
+      TAG: v1.19
+    steps:
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || \
+          gh release create "$TAG" --title "CoreBox v1.19" --notes "DeepSeek-R1 的思考过程单独拆出来，收在小字可折叠块里：默认只显示「思考过程 · N 字」，点一下展开，思考中显示「思考中…」，正文只放答案，不再把思考当回答。定位改成可开可关：取到位置后输入框上方有「位置：…」和「关闭」，点一下立刻清掉，提示词不再带位置；再点定位按钮也会直接关闭。"
+      - name: Download and verify
+        run: |
+          curl -L --fail --retry 3 -o CoreBox-v1.19.apk "https://aka.doubaocdn.com/s/q0N9A4AFvV"
+          echo "05567cb3a7ca452739e6f67cdc5e6c917e099e73ee014267c3567132121b21c4  CoreBox-v1.19.apk" | sha256sum -c
+          ls -l CoreBox-v1.19.apk
+      - name: Upload asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$TAG" CoreBox-v1.19.apk --clobber
