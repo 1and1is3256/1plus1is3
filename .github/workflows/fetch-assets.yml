@@ -15,17 +15,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download test asset
+      - name: Download all assets
         run: |
           set -e
-          mkdir -p "Releases/v1.6"
-          curl -L --retry 3 --retry-delay 2 -o "Releases/v1.6/CoreBox-v1.6.apk" "https://aka.doubaocdn.com/s/CvV02y0nEL"
-          ls -lh "Releases/v1.6"
+          mkdir -p "Releases/v1.0" "Releases/v1.1" "Releases/v1.2" "Releases/v1.3" "Releases/v1.4" "Releases/v1.5" "Releases/v1.6"
+          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.0/灵犀-v1.0.apk" "https://aka.doubaocdn.com/s/gbZ6fEC7go"
+          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.0/灵犀-源码.zip" "https://aka.doubaocdn.com/s/J3xrxAlNrC"
+          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.1/灵犀-v1.1.apk" "https://aka.doubaocdn.com/s/JM4qeZRaJv"
+          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.1/灵犀-源码.zip" "https://aka.doubaocdn.com/s/J3xrxAlNrC"
+          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.2/CoreBox-v1.2.apk" "https://aka.doubaocdn.com/s/P7bCiMoUps"
+          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.3/CoreBox-v1.3.apk" "https://aka.doubaocdn.com/s/h90joVm9QP"
+          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.4/CoreBox-v1.4.apk" "https://aka.doubaocdn.com/s/hTFLYqopvM"
+          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.5/CoreBox-v1.5.apk" "https://aka.doubaocdn.com/s/2Y2BiFHopw"
+          curl -fL --retry 3 --retry-delay 2 -o "Releases/v1.6/CoreBox-源码.zip" "https://aka.doubaocdn.com/s/A9sC7TVaQo"
+          ls -lh Releases/*/
       - name: Commit
         run: |
           set -e
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add "Releases/v1.6"
-          git commit -m "Add v1.6 apk" || echo "nothing to commit"
+          git add "Releases"
+          git commit -m "Add all release assets" || echo "nothing to commit"
           git push
