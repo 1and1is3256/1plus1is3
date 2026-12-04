@@ -1,0 +1,89 @@
+name: publish-releases
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-releases.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 下载各版本 APK
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          declare -A U=(
+            ["1.8"]="https://aka.doubaocdn.com/s/840WNocoRc"
+            ["1.9"]="https://aka.doubaocdn.com/s/svtA96Zaxg"
+            ["1.10"]="https://aka.doubaocdn.com/s/9rZTK6m6zz"
+            ["1.11"]="https://aka.doubaocdn.com/s/7NdREwkh9t"
+            ["1.12"]="https://aka.doubaocdn.com/s/KsO9yGuDjG"
+            ["1.13"]="https://aka.doubaocdn.com/s/qwTnuUKhRV"
+            ["1.14"]="https://aka.doubaocdn.com/s/CwuKqZhLT9"
+            ["1.15"]="https://aka.doubaocdn.com/s/YiBzSeMkpH"
+            ["1.16"]="https://aka.doubaocdn.com/s/V4pxRXfwaC"
+          )
+          for v in 1.8 1.9 1.10 1.11 1.12 1.13 1.14 1.15 1.16; do
+            echo "→ 下载 v$v"
+            curl -fL --retry 6 --retry-delay 3 --retry-all-errors --connect-timeout 30 --max-time 900 \
+              -o "out/CoreBox-v$v.apk" "${U[$v]}"
+          done
+          ls -l out
+
+      - name: 校验文件完整性
+        run: |
+          set -euo pipefail
+          cd out
+          check() { echo "$2  $1" | sha256sum -c -; }
+          check CoreBox-v1.8.apk 29273e62a1940e9d3dab6f5f0902b4d54d4fa1f102e1e66ee21bb234a5c2cdf0
+          check CoreBox-v1.9.apk 59aae2e90ba9c8c5afe5d97ba38030f060939d0086c0920598bd041815699582
+          check CoreBox-v1.10.apk b2d464bf3a056d92c69fd8ec6482dba5e7b6ee6f17d39b301e59d6c6e838a9a2
+          check CoreBox-v1.11.apk 51b6e67d1e843a356160a8675aa09f95d2952d12cd9763e5aea94684ec76ef80
+          check CoreBox-v1.12.apk 893420ce7cc2164d153f04e57eb4b2f8da44e5c1436666729e153be6571bb8db
+          check CoreBox-v1.13.apk cb32071076c4df912874e99173b7bd630e2696ed8746a7c0177c65abc3d02837
+          check CoreBox-v1.14.apk a66b9b7da0485388d3efcd2f18fdb6806b4d205dab7ee8c651b389eacfdecb45
+          check CoreBox-v1.15.apk ed8865a5e7782206cb13578399a9046bc02e9caa74da7142ee894b78c132e173
+          check CoreBox-v1.16.apk 60e4dd813b9c8ef308b8c10ae6b42392b6d0ddf38fbdb14cae7f28e2b5adf733
+
+      - name: 创建 GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          note() {
+            case "$1" in
+              1.8)  printf '%s\n' "早期测试构建，包含下载与回答稳定性的早期修复。" ;;
+              1.9)  printf '%s\n\n%s\n' "修下载任务离开设置页就被取消、半截文件被当成下载完成。" "模型列表新增两条长记忆条目（ekv4096）；对话页加实时状态行。" ;;
+              1.10) printf '%s\n' "39 项问题清单全量修复：消息 id 全为 0 导致闪退、prompt 预算、分享崩溃、关闭系统备份、删会话同时删图、列表搜索、清空全部、键盘遮挡输入栏等。" ;;
+              1.11) printf '%s\n' "UI 首次大改版：浅灰底白卡描边、首页模型胶囊与搜索胶囊、聊天页玻璃输入容器、设置页分区卡片、关于页统一描边卡。" ;;
+              1.12) printf '%s\n' "模型下载可选线路（自动 / 镜像 / 官方），新增测速与按首包延迟排序，连不上自动兜底另一条。" ;;
+              1.13) printf '%s\n' "修键盘弹出时输入框不随之上移：根因是上一版误删了 imePadding，现已补回。" ;;
+              1.14) printf '%s\n' "修线路选择全局联动：改为每个模型独立记忆自己的线路，点 A 不再带动 B。" ;;
+              1.15) printf '%s\n' "按钮全面玻璃质感：左上高光、右下柔影、1dp 渐变白描边、45 度磨砂斜纹。" ;;
+              1.16) printf '%s\n\n%s\n' \
+                "全量修复 46 项已知问题，新增「液态玻璃质感」开关（设置 → 外观，关掉即纯色扁平）。" \
+                "重点：选图解码移到后台线程、暂停下载真正停住、发送失败不再清空输入、返回键不再退出 App、来源可点击、对话可导出 txt、下载挂前台服务、重新生成保留图片、随机种子改为每轮不同。" ;;
+            esac
+          }
+          for v in 1.8 1.9 1.10 1.11 1.12 1.13 1.14 1.15 1.16; do
+            tag="v$v"
+            file="out/CoreBox-v$v.apk"
+            note "$v" > "notes-$v.md"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "→ $tag 已存在，补传资产"
+              gh release upload "$tag" "$file" --clobber
+            else
+              echo "→ 创建 $tag"
+              gh release create "$tag" "$file" --title "芯匣 CoreBox $tag" --notes-file "notes-$v.md"
+            fi
+          done
+          gh release list --limit 12
