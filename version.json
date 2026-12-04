@@ -1,0 +1,6 @@
+{
+  "versionName": "1.7",
+  "versionCode": 17,
+  "note": "修好了回答被提前截断、结尾卡住、来源卡片混进网址的问题；关于页改成读安装包真实版本号；每次启动在后台静默检查更新，有更新才弹提示，没更新不打扰。",
+  "downloadUrl": "https://github.com/1and1is3256/1plus1is3/releases"
+}
