@@ -28,11 +28,11 @@
 
 ## 下载
 
-各版本的安装包、源码包都在 [Releases](Releases)，一个版本一个文件夹。
+去 [Releases](https://github.com/1and1is3256/1plus1is3/releases) 页，v1.0 到 v1.6 每个版本一条，附件里是该版本的 APK（以及有存档的两个源码包）。
 
 ## 安装
 
-1. 在 Releases 对应版本文件夹里下 APK
+1. 在 Releases 页对应版本里下 APK
 2. 允许「安装未知来源应用」
 3. 首次启动进设置下载模型，建议先用 0.5B 试水
 4. 包是 debug 签名，和别的签名版本不通用，换签名要卸载重装
