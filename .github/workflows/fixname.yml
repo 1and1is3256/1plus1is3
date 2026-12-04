@@ -1,0 +1,35 @@
+name: fixname
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/fixname.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Re-upload source zip with ascii name
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -u
+          UA="Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36"
+          curl -L --retry 5 --max-time 600 -A "$UA" -o /tmp/CoreBox-v1.7-source.zip "https://aka.doubaocdn.com/s/1coiXtMWHU"
+          ls -lh /tmp/CoreBox-v1.7-source.zip
+          gh release upload v1.7 /tmp/CoreBox-v1.7-source.zip --clobber || echo "upload failed"
+          gh release delete-asset v1.7 "CoreBox-v1.7-.zip" -y || true
+          gh release view v1.7 --json assets -q '.assets[].name' || true
+      - name: Cleanup
+        run: |
+          set -e
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git rm -r --ignore-unmatch ".github"
+          git commit -m "修正附件名" || echo "nothing"
+          git push

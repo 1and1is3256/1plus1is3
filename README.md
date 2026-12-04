@@ -10,9 +10,9 @@
 - **多会话**：会话列表、重命名、删除，记录存在本地
 - **流式输出**：逐字上屏，Markdown 渲染
 - **五个模型**：按能力自动给按钮，视觉模型才有拍照入口
-- **联网搜索**：DuckDuckGo 抓取 + 来源卡片，只在手动开启时联网
+- **联网搜索**：DuckDuckGo / Bing 抓取 + 来源卡片，只在手动开启时联网
 - **定位**：输入框左侧准心按钮，点了才读位置并反查地名，不点不取
-- **检查更新**：jsDelivr → gh-proxy → ghfast → raw 依次尝试，绕开 GitHub raw 在国内被 reset
+- **自动检查更新**：每次启动在后台静默查 `version.json`，有更新才弹提示，没更新不打扰；取数据走 jsDelivr → gh-proxy → ghfast → raw，绕开 GitHub raw 在国内被 reset
 
 ## 模型
 
@@ -28,7 +28,7 @@
 
 ## 下载
 
-去 [Releases](https://github.com/1and1is3256/1plus1is3/releases) 页，v1.0 到 v1.6 每个版本一条，附件里是该版本的 APK（以及有存档的两个源码包）。
+去 [Releases](https://github.com/1and1is3256/1plus1is3/releases) 页，v1.0 到 v1.7 每个版本一条，附件里是该版本的 APK（以及有存档的源码包）。
 
 ## 安装
 
