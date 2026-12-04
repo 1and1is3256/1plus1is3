@@ -1,0 +1,29 @@
+name: Publish v1.19 asset (retry)
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-119b.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_REPO: 1and1is3256/1plus1is3
+      TAG: v1.19
+    steps:
+      - name: Download
+        run: |
+          curl -L --fail --retry 5 --retry-delay 5 --max-time 300 \
+            -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36" \
+            -o CoreBox-v1.19.apk "https://aka.doubaocdn.com/s/9oLk9Dtb78"
+          echo "05567cb3a7ca452739e6f67cdc5e6c917e099e73ee014267c3567132121b21c4  CoreBox-v1.19.apk" | sha256sum -c
+          ls -l CoreBox-v1.19.apk
+      - name: Upload asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || \
+          gh release create "$TAG" --title "CoreBox v1.19" --notes "DeepSeek-R1 思考过程改为小字可折叠块；定位可一键关闭。"
+          gh release upload "$TAG" CoreBox-v1.19.apk --clobber
