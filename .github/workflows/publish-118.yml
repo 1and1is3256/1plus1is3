@@ -18,11 +18,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || \
-          gh release create "$TAG" --title "CoreBox v1.18" --notes "本轮把上一版逐行审查列出的 50 条问题全部修掉。关键：联网时当前问题不再被上下文截断；搜索阶段看门狗不再 1.5 秒误判、停止键不会消失、不会两条回答串台；液态玻璃开关真正生效；重新生成不再重复插入提问；下载完成不再打断正在回答；续传按剩余空间算、完成判定改用服务器真实字节；残缺模型显示「不完整」并可删除；导入带进度、可取消；三线路测速并行；通知权限与 WakeLock 补齐，锁屏也能下；长回答自动贴底滚动；聊天图片不再被裁切、相机照片按 EXIF 方向纠正；新增深色模式；系统提示词限 1000 字并显示字数；崩溃现场点掉提示后仍可在关于页回看；debug 包不再带 debuggable。"
+          gh release create "$TAG" --title "CoreBox v1.18" --notes "逐条修完 50 条问题：提问不再被截断/答非所问；搜索阶段状态不再串台，停止键不会消失；液态玻璃开关真正生效；重新生成不重复插提问；下载完成不打断正在回答；下载空间按断点剩余字节计算；残缺模型可识别、可删除，已下完不会误触重下；导入有进度可取消；线路不再先干等测速，慢速自动换源；前台下载加 WakeLock/WiFiLock、Android 13 通知权限真正申请；长回答滚动贴底；来源卡补摘要；触摸目标统一 44dp；回车改为换行；聊天图片按原比例显示并按 EXIF 纠正方向；新增深色模式；聊天库读坏会留 .broken 并回退备份。"
       - name: Download and verify
         run: |
-          curl -L --fail --retry 3 -o CoreBox-v1.18.apk "https://aka.doubaocdn.com/s/kuUqIBJ5dN"
-          echo "cf7631138f1170ecc705b7c9af4bfaeef909167c43ca31f4b280479d2fe5ba16  CoreBox-v1.18.apk" | sha256sum -c
+          curl -L --fail --retry 3 -o CoreBox-v1.18.apk "https://aka.doubaocdn.com/s/0vs8S5K9AJ"
+          echo "ce93cfdf0c60988a52a9ae431513135a15e5c32ebfe476f12c9599209cb45cd8  CoreBox-v1.18.apk" | sha256sum -c
           ls -l CoreBox-v1.18.apk
       - name: Upload asset
         env:
