@@ -1,0 +1,41 @@
+name: retry-two
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/retry-two.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          set -u
+          UA="Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36"
+          mkdir -p "Releases/v1.1" "Releases/v1.3"
+          for i in 1 2 3; do
+            curl -L --retry 5 --retry-delay 3 --max-time 600 -A "$UA" -o "Releases/v1.1/灵犀-v1.1.apk" "https://aka.doubaocdn.com/s/JM4qeZRaJv"
+            [ $(stat -c%s "Releases/v1.1/灵犀-v1.1.apk" 2>/dev/null || echo 0) -gt 1000000 ] && break || sleep 5
+          done
+          for i in 1 2 3; do
+            curl -L --retry 5 --retry-delay 3 --max-time 600 -A "$UA" -o "Releases/v1.3/CoreBox-v1.3.apk" "https://aka.doubaocdn.com/s/h90joVm9QP"
+            [ $(stat -c%s "Releases/v1.3/CoreBox-v1.3.apk" 2>/dev/null || echo 0) -gt 1000000 ] && break || sleep 5
+          done
+          ls -lh "Releases/v1.1" "Releases/v1.3"
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add "Releases/v1.1" "Releases/v1.3"
+          git commit -m "Add missing apks" || echo "nothing to commit"
+          git pull --rebase || true
+          git push
