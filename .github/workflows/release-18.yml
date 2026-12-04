@@ -1,0 +1,32 @@
+name: release-18
+on:
+  push:
+    paths: ['.github/workflows/release-18.yml']
+  workflow_dispatch:
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download assets
+        run: |
+          set -e
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+          for i in 1 2 3; do curl -fL -A "$UA" -o CoreBox-v1.8.apk "https://aka.doubaocdn.com/s/bbVGUOaarW" && break || sleep 6; done
+          for i in 1 2 3; do curl -fL -A "$UA" -o CoreBox-v1.8-source.zip "https://aka.doubaocdn.com/s/UvnVIxCMFl" && break || sleep 6; done
+          ls -lh
+      - name: publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          gh release delete v1.8 -y || true
+          gh release create v1.8 --title "芯匣 CoreBox v1.8" --notes-file release-18-notes.md CoreBox-v1.8.apk CoreBox-v1.8-source.zip
+      - name: cleanup
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -f .github/workflows/release-18.yml
+          git rm -f .github/workflows/release-18.yml release-18-notes.md || true
+          git commit -m "chore: cleanup v1.8 workflow" || true
+          git push || true
