@@ -21,8 +21,8 @@ jobs:
           gh release create "$TAG" --title "CoreBox v1.18" --notes "本轮把上一版逐行审查列出的 50 条问题全部修掉。关键：联网时当前问题不再被上下文截断；搜索阶段看门狗不再 1.5 秒误判、停止键不会消失、不会两条回答串台；液态玻璃开关真正生效；重新生成不再重复插入提问；下载完成不再打断正在回答；续传按剩余空间算、完成判定改用服务器真实字节；残缺模型显示「不完整」并可删除；导入带进度、可取消；三线路测速并行；通知权限与 WakeLock 补齐，锁屏也能下；长回答自动贴底滚动；聊天图片不再被裁切、相机照片按 EXIF 方向纠正；新增深色模式；系统提示词限 1000 字并显示字数；崩溃现场点掉提示后仍可在关于页回看；debug 包不再带 debuggable。"
       - name: Download and verify
         run: |
-          curl -L --fail --retry 3 -o CoreBox-v1.18.apk "https://aka.doubaocdn.com/s/bKA5HW36vi"
-          echo "fbad3d9f92d25e7fc5a9b5ede5cc8cf935b34b821e55b5abae95c9b50ecf2efd  CoreBox-v1.18.apk" | sha256sum -c
+          curl -L --fail --retry 3 -o CoreBox-v1.18.apk "https://aka.doubaocdn.com/s/kuUqIBJ5dN"
+          echo "cf7631138f1170ecc705b7c9af4bfaeef909167c43ca31f4b280479d2fe5ba16  CoreBox-v1.18.apk" | sha256sum -c
           ls -l CoreBox-v1.18.apk
       - name: Upload asset
         env:
