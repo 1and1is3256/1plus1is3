@@ -1,0 +1,25 @@
+name: cleanup
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cleanup.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove folder and workflows
+        run: |
+          set -e
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git rm -r --ignore-unmatch "Releases"
+          git rm -r --ignore-unmatch ".github/workflows"
+          git commit -m "删除同名文件夹，版本改由 Releases 页承载" || echo "nothing"
+          git push
