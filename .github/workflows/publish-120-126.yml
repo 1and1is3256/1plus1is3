@@ -1,0 +1,79 @@
+name: publish-120-126
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-120-126.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_REPO: 1and1is3256/1plus1is3
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - v: "1.20"
+            url: "https://aka.doubaocdn.com/s/M80lSKZbiF"
+            sha: "ea0d387d9984722ace68267f01036183d44d881e7ea28c3d467d742048dd76e4"
+            note: "界面与交互修复版本：修复聊天列表、触摸反馈等已知问题，继续使用本地模型。"
+          - v: "1.21"
+            url: "https://aka.doubaocdn.com/s/YhoKz3fG6F"
+            sha: "ac1ad1ecbed6443f962eed0d7e5f4fc0afba5a8ca8a5cbf48b274abbd3239e06"
+            note: "修复 DeepSeek 结束标记识别与 Bing 来源标题清洗，正文和来源显示更干净。"
+          - v: "1.22"
+            url: "https://aka.doubaocdn.com/s/vE41lSf87r"
+            sha: "687493263962c4cfe5173a89bc86376f64390e3d8363f3aa8a960cdd2bbb4866"
+            note: "修完 22 项 UI/触摸问题：滚动追底、44dp 点击区、图片缩放、搜索聚焦、开关整行可点等。"
+          - v: "1.23"
+            url: "https://aka.doubaocdn.com/s/JydvKSXYLX"
+            sha: "629b4bde73e837730f17831710603a134e096ea597ba6ef95db8e05318a44878"
+            note: "清理 DeepSeek 控制符与重复思考段，旧消息渲染时也会自动清洗。"
+          - v: "1.24"
+            url: "https://aka.doubaocdn.com/s/KViPBpG6cq"
+            sha: "129a79445eb89c44ef9aa0c9b92b694d7bea96d9324dfe379fdaee0f8ea30027"
+            note: "按视频重做整套 UI：纸面/墨色分层、去掉液体玻璃，重排列表/聊天/设置/关于页。"
+          - v: "1.25"
+            url: "https://aka.doubaocdn.com/s/0pnjvu9G5y"
+            sha: "17526881797c651d8b4816c2279ca8f9fb1950e582b378723bb8f13107dfe0c9"
+            note: "修复 DeepSeek 模板与控制符：按模型套模板、清洗半截标记、加死循环保护。"
+          - v: "1.26"
+            url: "https://aka.doubaocdn.com/s/N6C8bbh5RI"
+            sha: "fb8796e546dc106db801718affaf4f158593bd31a30a0946e6e3f2b98df5f21f"
+            note: "修复滚动追底、短会话回底按钮、图片解码、下载完整性校验、导出/备份与设置触摸文案；DeepSeek 模板按模型选择。"
+    steps:
+      - name: Ensure release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v${{ matrix.v }}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "release $tag already exists"
+          else
+            gh release create "$tag" --title "芯匣 CoreBox v${{ matrix.v }}" --notes "${{ matrix.note }}"
+          fi
+      - name: Download APK
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-delay 3 --retry-all-errors \
+            -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36" \
+            --connect-timeout 10 --max-time 480 --speed-limit 2048 --speed-time 60 \
+            -o "CoreBox-v${{ matrix.v }}.apk" "${{ matrix.url }}"
+          ls -l "CoreBox-v${{ matrix.v }}.apk"
+      - name: Verify SHA256
+        run: echo "${{ matrix.sha }}  CoreBox-v${{ matrix.v }}.apk" | sha256sum -c -
+      - name: Upload asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload "v${{ matrix.v }}" "CoreBox-v${{ matrix.v }}.apk" --clobber
+          gh release view "v${{ matrix.v }}" --json tagName,assets
