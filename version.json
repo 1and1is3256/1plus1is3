@@ -1,6 +1,6 @@
 {
-  "versionName": "1.19",
-  "versionCode": 29,
-  "note": "DeepSeek-R1 思考过程改为小字可折叠块，默认收起、点开即看，正文只留答案；定位改成可开可关，位置栏点「关闭」或再按定位键就立刻清掉，提示词不再带位置。",
-  "downloadUrl": "https://github.com/1and1is3256/1plus1is3/releases/tag/v1.19"
+  "versionName": "1.26",
+  "versionCode": 36,
+  "note": "修复滚动追底、短会话回底按钮、图片主线程解码、下载完整性校验、导出/备份与设置触点文案；DeepSeek 模板按模型选择，减少控制符乱码。",
+  "downloadUrl": "https://github.com/1and1is3256/1plus1is3/releases/tag/v1.26"
 }
