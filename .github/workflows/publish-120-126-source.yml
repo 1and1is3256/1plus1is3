@@ -1,0 +1,69 @@
+name: publish-120-126-source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-120-126-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_REPO: 1and1is3256/1plus1is3
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - v: "1.20"
+            url: "https://aka.doubaocdn.com/s/TiUpDlySwl"
+            sha: "53e5488c65c17b322f4a4ba6d87bd2e29b8a8e1f9c97d99660c610f2393d29cd"
+          - v: "1.21"
+            url: "https://aka.doubaocdn.com/s/HMfxl11nnC"
+            sha: "21c106e2568de6fea4509e79f62dc69db97b46bfb20b369e0821d279037c2d61"
+          - v: "1.22"
+            url: "https://aka.doubaocdn.com/s/0CeW3ltpbn"
+            sha: "3228d40206cc6c5999bc8e8d6daf463aefc9bbffc127b9015bc6389ca242dee0"
+          - v: "1.23"
+            url: "https://aka.doubaocdn.com/s/C78VBYMNM2"
+            sha: "fc18bd4ef6c44840a1b5e1b9393b0b85b5833d510835604648306afea02f0922"
+          - v: "1.24"
+            url: "https://aka.doubaocdn.com/s/hBVUV0qoMY"
+            sha: "0a90bdb5837bc4c4f850dbcb4b0b739fc07b5c511d2634ce998d1a74893c63f0"
+          - v: "1.25"
+            url: "https://aka.doubaocdn.com/s/MpJuWMFbyH"
+            sha: "ebf08db8d5aa5ca04a3c47a65a8ad4b70a05eb28a4f9e475bfaf985ca804207b"
+          - v: "1.26"
+            url: "https://aka.doubaocdn.com/s/bJbO51hcuw"
+            sha: "11e94e359af8300a2f6eedc7ff03be33a27f74d3e96d200c9af324d0e8eea0df"
+    steps:
+      - name: Download source zip
+        run: |
+          set -euo pipefail
+          f="CoreBox-v${{ matrix.v }}-源码.zip"
+          for i in 1 2 3; do
+            if curl -fL --retry 5 --retry-delay 3 --retry-all-errors \
+              -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36" \
+              --connect-timeout 10 --max-time 300 \
+              -o "$f" "${{ matrix.url }}"; then break; fi
+            sleep 10
+          done
+          ls -l "$f"
+      - name: Verify SHA256
+        run: echo "${{ matrix.sha }}  'CoreBox-v${{ matrix.v }}-源码.zip'" | sha256sum -c -
+      - name: Upload source asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          f="CoreBox-v${{ matrix.v }}-源码.zip"
+          for i in 1 2 3; do
+            if gh release upload "v${{ matrix.v }}" "$f" --clobber; then exit 0; fi
+            sleep 15
+          done
+          exit 1
