@@ -1,0 +1,42 @@
+name: publish-124-fix
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-124-fix.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_REPO: 1and1is3256/1plus1is3
+    steps:
+      - name: Download APK with retry
+        run: |
+          set -euo pipefail
+          for i in 1 2 3; do
+            if curl -fL --retry 5 --retry-delay 3 --retry-all-errors \
+              -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36" \
+              --connect-timeout 10 --max-time 480 --speed-limit 2048 --speed-time 60 \
+              -o CoreBox-v1.24.apk "https://aka.doubaocdn.com/s/KViPBpG6cq"; then break; fi
+            sleep 10
+          done
+          ls -l CoreBox-v1.24.apk
+      - name: Verify SHA256
+        run: echo "129a79445eb89c44ef9aa0c9b92b694d7bea96d9324dfe379fdaee0f8ea30027  CoreBox-v1.24.apk" | sha256sum -c -
+      - name: Upload with retry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for i in 1 2 3; do
+            if gh release upload v1.24 CoreBox-v1.24.apk --clobber; then exit 0; fi
+            sleep 15
+          done
+          exit 1
